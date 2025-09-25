@@ -26,3 +26,17 @@ jobs:
           file: ./Dockerfile
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/express-app:${{ github.sha }}
+
+
+      - name: Clone staging-ops repo, update, and push
+        env:
+          PAT: ${{ secrets.PAT }}
+        run: |
+          git clone https://github.com/AnuragYadav404/express-app-staging-ops
+          cd express-app-staging-ops
+          sed -i 's|image: rookie7722/express-app:.*|image: rookie7722/express-app:${{ github.sha }}|' manifest.yml
+          git config user.name "GitHub Actions Bot"
+          git config user.email "actions@github.com"
+          git add manifest.yml
+          git commit -m "Update express app image to ${{ github.sha }}"
+          git push https://${PAT}@github.com/AnuragYadav404/express-app-staging-ops main
